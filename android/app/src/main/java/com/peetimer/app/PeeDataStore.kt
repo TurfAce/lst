@@ -38,6 +38,10 @@ object PeeDataStore {
         return records.firstOrNull()
     }
 
+    fun updateRecords(context: Context, records: List<Long>) {
+        saveRecords(context, records)
+    }
+
     private fun saveRecords(context: Context, records: List<Long>) {
         val arr = JSONArray()
         records.forEach { arr.put(it) }

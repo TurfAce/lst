@@ -1,4 +1,7 @@
-#Sat Feb 14 21:56:09 JST 2026
+#Sun Feb 15 16:51:51 JST 2026
+base.1=/Users/soga/lst/android/app/build/intermediates/dex/release/mergeDexRelease/classes2.dex
+path.1=classes2.dex
 base.0=/Users/soga/lst/android/app/build/intermediates/dex/release/mergeDexRelease/classes.dex
+renamed.1=classes2.dex
 renamed.0=classes.dex
 path.0=classes.dex

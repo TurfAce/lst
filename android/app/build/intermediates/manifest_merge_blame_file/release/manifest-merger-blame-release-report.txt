@@ -1,8 +1,8 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-3    package="com.peetimer.app"
-4    android:versionCode="1"
-5    android:versionName="1.0" >
+3    package="com.peetimer.family"
+4    android:versionCode="4"
+5    android:versionName="2.0" >
 6
 7    <uses-sdk
 8        android:minSdkVersion="26"
@@ -14,12 +14,12 @@
 12
 13    <permission
 13-->[androidx.core:core:1.12.0] /Users/soga/.gradle/caches/transforms-3/440a64c1659b3784956be1ef27019da1/transformed/core-1.12.0/AndroidManifest.xml:22:5-24:47
-14        android:name="com.peetimer.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+14        android:name="com.peetimer.family.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
 14-->[androidx.core:core:1.12.0] /Users/soga/.gradle/caches/transforms-3/440a64c1659b3784956be1ef27019da1/transformed/core-1.12.0/AndroidManifest.xml:23:9-81
 15        android:protectionLevel="signature" />
 15-->[androidx.core:core:1.12.0] /Users/soga/.gradle/caches/transforms-3/440a64c1659b3784956be1ef27019da1/transformed/core-1.12.0/AndroidManifest.xml:24:9-44
 16
-17    <uses-permission android:name="com.peetimer.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+17    <uses-permission android:name="com.peetimer.family.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
 17-->[androidx.core:core:1.12.0] /Users/soga/.gradle/caches/transforms-3/440a64c1659b3784956be1ef27019da1/transformed/core-1.12.0/AndroidManifest.xml:26:5-97
 17-->[androidx.core:core:1.12.0] /Users/soga/.gradle/caches/transforms-3/440a64c1659b3784956be1ef27019da1/transformed/core-1.12.0/AndroidManifest.xml:26:22-94
 18
@@ -101,7 +101,7 @@
 61-->[androidx.emoji2:emoji2:1.2.0] /Users/soga/.gradle/caches/transforms-3/40af677edc9e981bf1ec9bb11c8b1d32/transformed/emoji2-1.2.0/AndroidManifest.xml:24:9-32:20
 62            android:name="androidx.startup.InitializationProvider"
 62-->[androidx.emoji2:emoji2:1.2.0] /Users/soga/.gradle/caches/transforms-3/40af677edc9e981bf1ec9bb11c8b1d32/transformed/emoji2-1.2.0/AndroidManifest.xml:25:13-67
-63            android:authorities="com.peetimer.app.androidx-startup"
+63            android:authorities="com.peetimer.family.androidx-startup"
 63-->[androidx.emoji2:emoji2:1.2.0] /Users/soga/.gradle/caches/transforms-3/40af677edc9e981bf1ec9bb11c8b1d32/transformed/emoji2-1.2.0/AndroidManifest.xml:26:13-68
 64            android:exported="false" >
 64-->[androidx.emoji2:emoji2:1.2.0] /Users/soga/.gradle/caches/transforms-3/40af677edc9e981bf1ec9bb11c8b1d32/transformed/emoji2-1.2.0/AndroidManifest.xml:27:13-37

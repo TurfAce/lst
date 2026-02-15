@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap"
     rel="stylesheet">
+  <script src="supabase.js"></script>
   <style>
     *,
     *::before,
@@ -485,6 +486,8 @@
   <div class="app">
     <!-- Header -->
     <header class="header">
+      <button id="settingsBtn"
+        style="position:absolute; right:20px; top:20px; background:none; border:none; font-size:24px; cursor:pointer; opacity:0.7;">⚙️</button>
       <span class="header-icon">🐕</span>
       <h1>おしっこタイマー</h1>
     </header>
@@ -512,6 +515,15 @@
       </div>
       <ul class="history-list" id="historyList"></ul>
     </section>
+
+    <!-- Debug Log Area (Hidden by default, shown for troubleshooting) -->
+    <div id="debugLog"
+      style="margin-top:40px; padding:10px; background:#000; color:#0f0; font-family:monospace; font-size:10px; border-radius:8px; display:none; max-height:150px; overflow-y:auto;">
+      <strong>--- Debug Log ---</strong><br>
+    </div>
+    <button id="testBridgeBtn"
+      style="margin-top:20px; width:100%; padding:10px; background:#444; color:#fff; border:none; border-radius:8px; display:none;">Test
+      Android Bridge</button>
   </div>
 
   <!-- Toast -->
@@ -528,7 +540,60 @@
     </div>
   </div>
 
+  <!-- Settings Dialog -->
+  <div class="overlay" id="settingsOverlay">
+    <div class="confirm-dialog" style="text-align:left;">
+      <h3 style="text-align:center; margin-bottom:16px;">☁️ データ共有設定</h3>
+      <p style="font-size:13px; margin-bottom:12px; color:#a098a8;">SupabaseのURLとキーを入力すると、家族とデータを共有できます。</p>
+
+      <div style="margin-bottom:12px;">
+        <label style="font-size:12px; display:block; margin-bottom:4px;">Project URL</label>
+        <input type="text" id="sbUrl"
+          style="width:100%; padding:8px; border-radius:6px; border:1px solid #444; background:#222; color:#fff;"
+          placeholder="https://....supabase.co">
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <label style="font-size:12px; display:block; margin-bottom:4px;">Anon Key</label>
+        <input type="password" id="sbKey"
+          style="width:100%; padding:8px; border-radius:6px; border:1px solid #444; background:#222; color:#fff;"
+          placeholder="eyJ...">
+      </div>
+
+      <div class="confirm-actions">
+        <button class="btn-cancel" id="closeSettings" type="button">キャンセル</button>
+        <button class="btn-confirm" id="saveSettings" type="button"
+          style="background:var(--accent); color:#1a1520;">保存</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    const debugLogEl = document.getElementById('debugLog');
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    if (isAndroid) {
+      debugLogEl.style.display = 'block';
+      document.getElementById('testBridgeBtn').style.display = 'block';
+    }
+
+    function log(msg) {
+      console.log(msg);
+      if (debugLogEl) {
+        const div = document.createElement('div');
+        div.textContent = `> ${msg}`;
+        debugLogEl.appendChild(div);
+        debugLogEl.scrollTop = debugLogEl.scrollHeight;
+      }
+    }
+
+    window.onerror = function (msg, url, line, col, error) {
+      log(`ERR: ${msg} (${line}:${col})`);
+      alert("Error: " + msg + "\nline: " + line);
+      return false;
+    };
+
+    log("App starting...");
+    log("UserAgent: " + navigator.userAgent);
     // ---- State ----
     const STORAGE_KEY = 'dog_pee_records';
 
@@ -730,9 +795,153 @@
     setInterval(updateElapsed, 10000);
 
     // ---- Service Worker registration ----
-    if ('serviceWorker' in navigator) {
+    // Disable SW for Android WebView to avoid caching issues
+    if (!isAndroid && 'serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => { });
     }
+
+    // ---- Supabase Logic ----
+    let supabase = null;
+    const GROUP_ID = 'family_shared';
+
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsOverlay = document.getElementById('settingsOverlay');
+    const closeSettings = document.getElementById('closeSettings');
+    const saveSettingsBtn = document.getElementById('saveSettings');
+    const sbUrlInput = document.getElementById('sbUrl');
+    const sbKeyInput = document.getElementById('sbKey');
+
+    function initSupabase() {
+      const configStr = localStorage.getItem('supabase_config');
+      if (configStr) {
+        try {
+          const config = JSON.parse(configStr);
+          if (config.url && config.key) {
+            supabase = window.supabase.createClient(config.url, config.key);
+            sbUrlInput.value = config.url;
+            sbKeyInput.value = config.key;
+            syncWithSupabase();
+          }
+        } catch (e) {
+          console.error('Config parse error', e);
+        }
+      }
+    }
+
+    async function syncWithSupabase() {
+      if (!supabase) return;
+
+      try {
+        // Fetch latest
+        const { data, error } = await supabase
+          .from('pee_logs')
+          .select('recorded_at')
+          .eq('group_id', GROUP_ID)
+          .order('recorded_at', { ascending: false })
+          .limit(50);
+
+        if (error) throw error;
+
+        if (data && data.length > 0) {
+          const remoteRecords = data.map(d => d.recorded_at); // ISO strings
+          // Merge: remote is huge source of truth, but we want to keep local unsynced?
+          // Simple merge: Union and sort
+          const merged = [...new Set([...records, ...remoteRecords])];
+          merged.sort((a, b) => new Date(b) - new Date(a));
+          records = merged.slice(0, 50);
+          saveRecords(records);
+          updateElapsed();
+          renderHistory();
+        }
+      } catch (e) {
+        console.error('Sync failed', e);
+      }
+    }
+
+    async function pushRecord(iso) {
+      if (!supabase) return;
+      try {
+        await supabase.from('pee_logs').insert([
+          { group_id: GROUP_ID, recorded_at: iso }
+        ]);
+        // No need to sync back immediately as we already have it locally
+      } catch (e) {
+        console.error('Push failed', e);
+      }
+    }
+
+    // Hook existing addRecord
+    const originalAddRecord = addRecord;
+    addRecord = function () {
+      const now = new Date().toISOString();
+      records.unshift(now);
+      if (records.length > 50) records = records.slice(0, 50);
+      saveRecords(records);
+      updateElapsed();
+      renderHistory();
+      showToast();
+
+      // Native Bridge
+      if (window.AndroidBridge && window.AndroidBridge.recordPee) {
+        window.AndroidBridge.recordPee();
+      }
+
+      // Supabase
+      pushRecord(now);
+    };
+
+    // Settings UI Events
+    settingsBtn.addEventListener('click', () => {
+      initSupabase(); // load current
+      settingsOverlay.classList.add('active');
+    });
+
+    closeSettings.addEventListener('click', () => {
+      settingsOverlay.classList.remove('active');
+    });
+
+    saveSettingsBtn.addEventListener('click', () => {
+      const url = sbUrlInput.value.trim();
+      const key = sbKeyInput.value.trim();
+      if (url && key) {
+        localStorage.setItem('supabase_config', JSON.stringify({ url, key }));
+        initSupabase();
+
+        // Notify Android Native
+        if (window.AndroidBridge && window.AndroidBridge.saveSettings) {
+          window.AndroidBridge.saveSettings(url, key);
+        }
+
+        settingsOverlay.classList.remove('active');
+        showToast(); // Reuse toast
+      }
+    });
+
+    // Init onload
+    try {
+      log("Checking window.supabase...");
+      if (window.supabase) {
+        log("Supabase SDK found, initializing...");
+        initSupabase();
+      } else {
+        log("Supabase SDK NOT found!");
+      }
+    } catch (e) {
+      log("Init failed: " + e);
+      alert('Init failed: ' + e);
+    }
+
+    document.getElementById('testBridgeBtn').addEventListener('click', () => {
+      log("Testing Bridge...");
+      if (window.AndroidBridge) {
+        log("AndroidBridge found. Calling recordPee()...");
+        window.AndroidBridge.recordPee();
+        alert("Bridge call sent! Check if 'recorded' toast appears or history updates.");
+      } else {
+        log("AndroidBridge NOT found in window!");
+        alert("AndroidBridge not found.");
+      }
+    });
   </script>
 </body>
 
