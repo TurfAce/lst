@@ -1,0 +1,22 @@
+[
+    {
+        "merged": "com.peetimer.app-merged_res-32:/drawable_widget_button_bg.xml.flat",
+        "source": "com.peetimer.app-main-33:/drawable/widget_button_bg.xml"
+    },
+    {
+        "merged": "com.peetimer.app-merged_res-32:/drawable_widget_background.xml.flat",
+        "source": "com.peetimer.app-main-33:/drawable/widget_background.xml"
+    },
+    {
+        "merged": "com.peetimer.app-merged_res-32:/layout_widget_layout.xml.flat",
+        "source": "com.peetimer.app-main-33:/layout/widget_layout.xml"
+    },
+    {
+        "merged": "com.peetimer.app-merged_res-32:/xml_widget_info.xml.flat",
+        "source": "com.peetimer.app-main-33:/xml/widget_info.xml"
+    },
+    {
+        "merged": "com.peetimer.app-merged_res-32:/mipmap-xxhdpi_ic_launcher.png.flat",
+        "source": "com.peetimer.app-main-33:/mipmap-xxhdpi/ic_launcher.png"
+    }
+]

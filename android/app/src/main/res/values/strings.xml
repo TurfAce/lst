@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">おしっこタイマー</string>
+    <string name="widget_name">おしっこタイマー</string>
+    <string name="widget_description">犬のおしっこ時間を記録・表示するウィジェット</string>
+</resources>

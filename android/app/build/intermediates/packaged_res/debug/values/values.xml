@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#FFF5A623</color>
+    <color name="accent_light">#FFFFD073</color>
+    <color name="bg_primary">#FF1A1520</color>
+    <color name="danger">#FFE85D5D</color>
+    <color name="text_muted">#FF6E6578</color>
+    <color name="text_secondary">#FFA098A8</color>
+    <string name="app_name">おしっこタイマー</string>
+    <string name="widget_description">犬のおしっこ時間を記録・表示するウィジェット</string>
+    <string name="widget_name">おしっこタイマー</string>
+</resources>
